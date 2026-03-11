@@ -1,0 +1,122 @@
+<div class="min-h-screen bg-gradient-to-r from-blue-500 to-blue-700 flex items-center justify-center px-4 py-8">
+  <div class="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">
+      {{ userType === 'manager' ? '👨‍💼 Manager Sign Up' : '👨‍💻 Employee Sign Up' }}
+    </h2>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+      {{ error }}
+    </div>
+
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      <!-- Name Field -->
+      <div>
+        <label for="name" class="block text-gray-700 font-bold mb-2">Full Name</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+          placeholder="John Doe"
+        >
+        <p *ngIf="name?.invalid && name?.touched" class="text-red-500 text-sm mt-1">
+          Name must be at least 2 characters
+        </p>
+      </div>
+
+      <!-- Email Field -->
+      <div>
+        <label for="email" class="block text-gray-700 font-bold mb-2">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+          placeholder="your@email.com"
+        >
+        <p *ngIf="email?.invalid && email?.touched" class="text-red-500 text-sm mt-1">
+          Please enter a valid email address
+        </p>
+      </div>
+
+      <!-- Department Field -->
+      <div>
+        <label for="department" class="block text-gray-700 font-bold mb-2">Department</label>
+        <select
+          id="department"
+          formControlName="department"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+        >
+          <option value="">Select Department</option>
+          <option value="IT">IT</option>
+          <option value="HR">HR</option>
+          <option value="Finance">Finance</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Sales">Sales</option>
+          <option value="Operations">Operations</option>
+        </select>
+        <p *ngIf="department?.invalid && department?.touched" class="text-red-500 text-sm mt-1">
+          Please select a department
+        </p>
+      </div>
+
+      <!-- Password Field -->
+      <div>
+        <label for="password" class="block text-gray-700 font-bold mb-2">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+          placeholder="Enter password"
+        >
+        <p *ngIf="password?.invalid && password?.touched" class="text-red-500 text-sm mt-1">
+          Password must be at least 6 characters
+        </p>
+      </div>
+
+      <!-- Confirm Password Field -->
+      <div>
+        <label for="confirmPassword" class="block text-gray-700 font-bold mb-2">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+          placeholder="Confirm password"
+        >
+        <p *ngIf="signupForm.errors?.['passwordMismatch'] && confirmPassword?.touched" class="text-red-500 text-sm mt-1">
+          Passwords do not match
+        </p>
+      </div>
+
+      <!-- Agree Terms Checkbox -->
+      <div class="flex items-center mt-4">
+        <input
+          id="terms"
+          type="checkbox"
+          class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+          required
+        >
+        <label for="terms" class="ml-2 text-sm text-gray-600">
+          I agree to the <a href="#" class="text-blue-600 hover:text-blue-800">Terms & Conditions</a>
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        [disabled]="signupForm.invalid || loading"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed mt-6"
+      >
+        {{ loading ? 'Signing up...' : 'Sign Up' }}
+      </button>
+    </form>
+
+    <!-- Divider -->
+    <div class="mt-6 text-center text-gray-600">
+      <p>Already have an account? <a href="#" (click)="goToLogin()" class="text-blue-600 hover:text-blue-800 font-bold">Login</a></p>
+    </div>
+  </div>
+</div>

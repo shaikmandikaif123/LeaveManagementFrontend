@@ -1,0 +1,131 @@
+<div class="min-h-screen bg-gray-100 py-8">
+  <div class="container mx-auto px-4">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-gray-800">Dashboard</h1>
+      <p class="text-gray-600 mt-2" *ngIf="currentUser">
+        Welcome back, {{ currentUser.name }}! 👋
+      </p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-12">
+      <p class="text-gray-600 text-lg">Loading your data...</p>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Error Message -->
+      <div *ngIf="error" class="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+        {{ error }}
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Leave Balance Card -->
+        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-600 font-semibold">Total Leaves</h3>
+            <span class="text-2xl">📊</span>
+          </div>
+          <div class="space-y-2">
+            <p class="text-sm text-gray-600">Sick: <span class="font-bold text-gray-800">{{ leaveBalance?.sick || 0 }}</span></p>
+            <p class="text-sm text-gray-600">Casual: <span class="font-bold text-gray-800">{{ leaveBalance?.casual || 0 }}</span></p>
+            <p class="text-sm text-gray-600">Earned: <span class="font-bold text-gray-800">{{ leaveBalance?.earned || 0 }}</span></p>
+          </div>
+        </div>
+
+        <!-- Pending Leaves Card -->
+        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-600 font-semibold">Pending</h3>
+            <span class="text-2xl">⏳</span>
+          </div>
+          <p class="text-3xl font-bold text-yellow-600">{{ getPendingCount() }}</p>
+          <p class="text-sm text-gray-600 mt-2">Awaiting approval</p>
+        </div>
+
+        <!-- Approved Leaves Card -->
+        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-600 font-semibold">Approved</h3>
+            <span class="text-2xl">✅</span>
+          </div>
+          <p class="text-3xl font-bold text-green-600">{{ getApprovedCount() }}</p>
+          <p class="text-sm text-gray-600 mt-2">This year</p>
+        </div>
+
+        <!-- Rejected Leaves Card -->
+        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-600 font-semibold">Rejected</h3>
+            <span class="text-2xl">❌</span>
+          </div>
+          <p class="text-3xl font-bold text-red-600">{{ getRejectedCount() }}</p>
+          <p class="text-sm text-gray-600 mt-2">This year</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Quick Actions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <a routerLink="/apply-leave" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-semibold text-center transition">
+            📋 Apply for Leave
+          </a>
+          <a routerLink="/leave-balance" class="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg font-semibold text-center transition">
+            💰 View Balance
+          </a>
+          <a routerLink="/holiday-calendar" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg font-semibold text-center transition">
+            📅 Holiday Calendar
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Leaves Table -->
+      <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="p-6 border-b border-gray-200">
+          <h2 class="text-2xl font-bold text-gray-800">Your Leave Requests</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Leave Type</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">From Date</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">To Date</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Reason</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <tr *ngFor="let leave of leaves; let last = last" [ngClass]="{'border-0': last}">
+                <td class="px-6 py-4 text-sm text-gray-800 font-medium">{{ leave.leaveType }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ leave.startDate | date:'MMM dd, yyyy' }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ leave.endDate | date:'MMM dd, yyyy' }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ leave.reason }}</td>
+                <td class="px-6 py-4 text-sm">
+                  <span
+                    [ngClass]="{
+                      'bg-yellow-100 text-yellow-800': leave.status === 'PENDING',
+                      'bg-green-100 text-green-800': leave.status === 'APPROVED',
+                      'bg-red-100 text-red-800': leave.status === 'REJECTED'
+                    }"
+                    class="px-3 py-1 rounded-full text-xs font-semibold"
+                  >
+                    {{ leave.status }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="leaves.length === 0">
+                <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                  No leave requests yet. <a routerLink="/apply-leave" class="text-blue-600 hover:text-blue-800 font-semibold">Apply now</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
